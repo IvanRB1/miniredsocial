@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block titulo %}Notificaciones{% endblock %}
+
+{% block contenido %}
+<h2 class="ui header">
+  Notificaciones
+  {% if sin_leer %}<div class="ui red circular label">{{ sin_leer }}</div>{% endif %}
+</h2>
+
+{% if sin_leer %}
+  <form method="post" action="{% url 'marcar_todas_leidas' %}" style="margin-bottom:1em;">
+    {% csrf_token %}
+    <button class="ui basic button" type="submit">Marcar todas como leídas</button>
+  </form>
+{% endif %}
+
+<div class="ui divided items">
+  {% for notificacion in notificaciones %}
+    <div class="item">
+      <div class="content">
+        <div class="header">
+          {% if notificacion.actor %}
+            {{ notificacion.actor.username }}
+          {% else %}
+            Sistema
+          {% endif %}
+          {% if not notificacion.leida %}<span class="ui blue basic label">Nueva</span>{% endif %}
+        </div>
+        <div class="description">
+          <p>{{ notificacion.mensaje }}</p>
+          {% if notificacion.publicacion_id %}
+            <a href="{% url 'detalle_publicacion' notificacion.publicacion_id %}">Ver publicación</a>
+          {% endif %}
+        </div>
+        <div class="extra">
+          <span class="ui small grey text">{{ notificacion.fecha|date:"d M Y H:i" }}</span>
+          {% if not notificacion.leida %}
+            <form method="post" action="{% url 'marcar_notificacion_leida' notificacion.pk %}" style="display:inline;float:right;">
+              {% csrf_token %}
+              <button class="ui mini basic button" type="submit">Marcar como leída</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="ui segment"><p>No tienes notificaciones.</p></div>
+  {% endfor %}
+</div>
+{% endblock %}
