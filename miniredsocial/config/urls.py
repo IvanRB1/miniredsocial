@@ -1,22 +1,42 @@
-"""
-URL configuration for config project.
+# config/urls.py  ->  archivo COMPARTIDO por los 3 integrantes
+# La Persona 1 solo agrega su bloque y su import. Las personas 2 y 3
+# agregan los suyos debajo de sus comentarios.
+#
+# OJO: no existe social/urls.py en este proyecto. Las vistas se importan
+# directamente desde el paquete social.
 
-The `urlpatterns` list routes URLs to views. For more information please see:
-    https://docs.djangoproject.com/en/6.1/topics/http/urls/
-Examples:
-Function views
-    1. Add an import:  from my_app import views
-    2. Add a URL to urlpatterns:  path('', views.home, name='home')
-Class-based views
-    1. Add an import:  from other_app.views import Home
-    2. Add a URL to urlpatterns:  path('', Home.as_view(), name='home')
-Including another URLconf
-    1. Import the include() function: from django.urls import include, path
-    2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
-"""
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 
+from social import views_cuentas
+# from social import views_publicaciones   # lo descomenta Persona 2
+# from social import views_interacciones   # lo descomenta Persona 3
+
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path("admin/", admin.site.urls),
+
+    # ===== PERSONA 1: cuentas =====
+    # 'perfil/editar/' va ANTES de 'perfil/<str:username>/':
+    # si no, Django toma "editar" como si fuera un username.
+    path("login/", views_cuentas.login_view, name="login"),
+    path("registro/", views_cuentas.registro, name="registro"),
+    path("logout/", views_cuentas.logout_view, name="logout"),
+    path("perfil/editar/", views_cuentas.editar_perfil, name="editar_perfil"),
+    path("perfil/<str:username>/", views_cuentas.perfil, name="perfil"),
+    path("seguir/<int:user_id>/", views_cuentas.seguir, name="seguir"),
+    path("dejar-seguir/<int:user_id>/", views_cuentas.dejar_de_seguir, name="dejar_seguir"),
+    path("seguidores/<str:username>/", views_cuentas.lista_seguidores, name="lista_seguidores"),
+
+    # ===== PERSONA 2: publicaciones (lo agrega Persona 2) =====
+    # path("", views_publicaciones.feed, name="feed"),
+    # path("publicar/", views_publicaciones.crear_publicacion, name="crear_publicacion"),
+
+    # ===== PERSONA 3: interacciones (lo agrega Persona 3) =====
+    # path("buscar/", views_interacciones.buscar, name="buscar"),
+    # path("like/<int:pk>/", views_interacciones.dar_like, name="dar_like"),
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
